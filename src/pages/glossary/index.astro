@@ -1,0 +1,70 @@
+---
+// src/pages/glossary/index.astro
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GLOSSARY_CATEGORIES } from '../../lib/constants';
+
+const entries = await getCollection('glossary', ({ data }) => {
+  return import.meta.env.DEV || !data.draft;
+});
+
+// 読み仮名（なければタイトル）の五十音・アルファベット順でソート
+const sorted = entries.sort((a, b) =>
+  (a.data.reading ?? a.data.title).localeCompare(b.data.reading ?? b.data.title, 'ja')
+);
+
+const categoryKeys = Object.keys(GLOSSARY_CATEGORIES);
+---
+
+<BaseLayout title="セキュリティ用語集">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">セキュリティ用語・技術体系</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      試験問題やインシデント解説の前提となるセキュリティ技術・概念を分野別に整理しています。
+    </p>
+  </div>
+
+  {/* 分野別クイックジャンプ */}
+  <div class="mb-8 flex flex-wrap gap-2">
+    {categoryKeys.map((key) => {
+      const count = sorted.filter((item) => item.data.category === key).length;
+      if (count === 0) return null;
+      return (
+        <a
+          href={`#${key}`}
+          class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700"
+        >
+          {GLOSSARY_CATEGORIES[key]} ({count})
+        </a>
+      );
+    })}
+  </div>
+
+  <div class="space-y-8">
+    {categoryKeys.map((key) => {
+      const items = sorted.filter((item) => item.data.category === key);
+      if (items.length === 0) return null;
+
+      return (
+        <section id={key} class="scroll-mt-20">
+          <h2 class="mb-3 border-l-4 border-sky-600 pl-3 text-lg font-bold text-slate-900">
+            {GLOSSARY_CATEGORIES[key]}
+          </h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {items.map((item) => (
+              <a
+                href={`/glossary/${item.id}`}
+                class="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-sky-300 hover:shadow-xs"
+              >
+                <h3 class="font-bold text-slate-900">{item.data.title}</h3>
+                <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                  {item.data.summary}
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>

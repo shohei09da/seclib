@@ -1,0 +1,68 @@
+---
+// src/pages/exams/index.astro
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EXAM_TYPES } from '../../lib/constants';
+
+const entries = await getCollection('exams', ({ data }) => {
+  return import.meta.env.DEV || !data.draft;
+});
+
+const sorted = entries.sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const examOrder = ['sc', 'ap', 'fe'] as const;
+---
+
+<BaseLayout title="IPA試験 セキュリティ分野解説">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">IPA試験 セキュリティ分野解説</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      問題文の読み解き方と、背景にあるセキュリティ技術の思考プロセスを解説しています。
+    </p>
+  </div>
+
+  <div class="space-y-8">
+    {examOrder.map((type) => {
+      const items = sorted.filter((item) => item.data.examType === type);
+      const meta = EXAM_TYPES[type];
+
+      return (
+        <section>
+          <div class="mb-3 flex items-center gap-2">
+            <span class="rounded bg-indigo-600 px-2 py-0.5 text-xs font-bold text-white">
+              {meta.short}
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">{meta.label}</h2>
+          </div>
+
+          {items.length === 0 ? (
+            <p class="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">
+              解説記事を準備中です。
+            </p>
+          ) : (
+            <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+              {items.map((item) => (
+                <li>
+                  <a
+                    href={`/exams/${item.data.examType}/${item.id}`}
+                    class="block p-4 transition hover:bg-slate-50"
+                  >
+                    <div class="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
+                      <span class="font-medium text-indigo-700">{item.data.examYear}</span>
+                      {item.data.themeTags.map((tag) => (
+                        <span class="rounded bg-slate-100 px-2 py-0.5 text-slate-600">#{tag}</span>
+                      ))}
+                    </div>
+                    <h3 class="font-bold text-slate-900">{item.data.title}</h3>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
