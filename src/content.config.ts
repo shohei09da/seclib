@@ -12,7 +12,6 @@ const glossary = defineCollection({
     category: z.enum(['crypto', 'network', 'auth', 'governance', 'attack', 'defense']),
     summary: z.string(),
     draft: z.boolean().default(false),
-    updatedAt: z.coerce.date(),
   }),
 });
 
@@ -21,12 +20,15 @@ const exams = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/exams' }),
   schema: z.object({
     title: z.string(),
-    examType: z.enum(['fe', 'ap', 'sc']),
-    examYear: z.string(), // 例: "2026-autumn", "sample"
-    themeTags: z.array(z.string()), // 例: ["認可制御", "PKCE"]
+    examType: z.enum(['sc', 'ap', 'fe']),
+    year: z.number().int(),
+    season: z.enum(['spring', 'autumn']),
+    session: z.enum(['pm1', 'pm2', 'pm', 'subjectB']).default('pm'),
+    questionNumber: z.number().int(),
+    examYear: z.string().optional(),
+    themeTags: z.array(z.string()),
     relatedGlossary: z.array(reference('glossary')).default([]),
-    draft: z.boolean().default(false),
-    publishedAt: z.coerce.date(),
+    draft: z.boolean().optional().default(false),
   }),
 });
 

@@ -8,63 +8,227 @@ const entries = await getCollection('glossary', ({ data }) => {
   return import.meta.env.DEV || !data.draft;
 });
 
-// 読み仮名（なければタイトル）の五十音・アルファベット順でソート
-const sorted = entries.sort((a, b) =>
-  (a.data.reading ?? a.data.title).localeCompare(b.data.reading ?? b.data.title, 'ja')
-);
+// よみがな（なければタイトル）で五十音・アルファベット順にソート
+const sorted = [...entries].sort((a, b) => {
+  const keyA = a.data.reading || a.data.title;
+  const keyB = b.data.reading || b.data.title;
+  return keyA.localeCompare(keyB, 'ja');
+});
 
-const categoryKeys = Object.keys(GLOSSARY_CATEGORIES);
+// 分野ごとの件数を集計
+const categoryEntries = Object.entries(GLOSSARY_CATEGORIES);
+const categoryCounts = Object.fromEntries(
+  categoryEntries.map(([key]) => [
+    key,
+    sorted.filter((item) => item.data.category === key).length,
+  ])
+);
 ---
 
 <BaseLayout title="セキュリティ用語集">
   <div class="mb-6">
-    <h1 class="text-2xl font-bold text-slate-900">セキュリティ用語・技術体系</h1>
+    <h1 class="text-2xl font-bold text-slate-900">セキュリティ用語集</h1>
     <p class="mt-1 text-sm text-slate-600">
-      試験問題やインシデント解説の前提となるセキュリティ技術・概念を分野別に整理しています。
+      IPA試験や実務で頻出する情報セキュリティの重要概念・プロトコル・攻撃手法を体系的にまとめています。
     </p>
   </div>
 
-  {/* 分野別クイックジャンプ */}
-  <div class="mb-8 flex flex-wrap gap-2">
-    {categoryKeys.map((key) => {
-      const count = sorted.filter((item) => item.data.category === key).length;
-      if (count === 0) return null;
+  {/* 検索＆分野フィルターコントロール */}
+  <div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs md:p-5">
+    {/* キーワード検索ボックス */}
+    <div class="relative mb-4">
+      <svg
+        class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+        />
+      </svg>
+      <input
+        id="glossary-search"
+        type="search"
+        placeholder="用語名・よみがな・キーワードで絞り込み（例: OAuth, 署名, XSS...）"
+        class="w-full rounded-lg border border-slate-300 bg-slate-50 py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+      />
+    </div>
+
+    {/* 分野フィルターボタン */}
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="分野フィルター">
+      <button
+        type="button"
+        data-filter-btn="all"
+        aria-pressed="true"
+        class="filter-btn rounded-full border border-indigo-600 bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition"
+      >
+        すべて ({sorted.length})
+      </button>
+
+      {categoryEntries.map(([key, label]) => (
+        <button
+          type="button"
+          data-filter-btn={key}
+          aria-pressed="false"
+          class="filter-btn rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+        >
+          {label} ({categoryCounts[key]})
+        </button>
+      ))}
+    </div>
+
+    {/* 現在の表示件数 */}
+    <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <p>
+        表示中: <span id="visible-count" class="font-bold text-slate-800">{sorted.length}</span> / {sorted.length} 件
+      </p>
+      <button
+        id="reset-filter-btn"
+        type="button"
+        class="hidden font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+      >
+        絞り込みを解除
+      </button>
+    </div>
+  </div>
+
+  {/* 用語カード一覧 */}
+  <div id="glossary-list" class="grid gap-3 md:grid-cols-2">
+    {sorted.map((item) => {
+      const categoryLabel = GLOSSARY_CATEGORIES[item.data.category] ?? item.data.category;
+      const searchTarget = `${item.data.title} ${item.data.reading ?? ''} ${item.data.summary}`.toLowerCase();
+
       return (
         <a
-          href={`#${key}`}
-          class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700"
+          href={`/glossary/${item.id}`}
+          data-category={item.data.category}
+          data-search={searchTarget}
+          class="glossary-card flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/20"
         >
-          {GLOSSARY_CATEGORIES[key]} ({count})
+          <div>
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                {categoryLabel}
+              </span>
+              {item.data.reading && (
+                <span class="text-[11px] text-slate-400">{item.data.reading}</span>
+              )}
+            </div>
+            <h2 class="text-base font-bold text-slate-900">{item.data.title}</h2>
+            <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+              {item.data.summary}
+            </p>
+          </div>
         </a>
       );
     })}
   </div>
 
-  <div class="space-y-8">
-    {categoryKeys.map((key) => {
-      const items = sorted.filter((item) => item.data.category === key);
-      if (items.length === 0) return null;
-
-      return (
-        <section id={key} class="scroll-mt-20">
-          <h2 class="mb-3 border-l-4 border-sky-600 pl-3 text-lg font-bold text-slate-900">
-            {GLOSSARY_CATEGORIES[key]}
-          </h2>
-          <div class="grid gap-3 sm:grid-cols-2">
-            {items.map((item) => (
-              <a
-                href={`/glossary/${item.id}`}
-                class="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-sky-300 hover:shadow-xs"
-              >
-                <h3 class="font-bold text-slate-900">{item.data.title}</h3>
-                <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                  {item.data.summary}
-                </p>
-              </a>
-            ))}
-          </div>
-        </section>
-      );
-    })}
+  {/* 0件時のメッセージ */}
+  <div
+    id="empty-state"
+    class="hidden rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center"
+  >
+    <p class="text-sm font-medium text-slate-700">条件に一致する用語が見つかりませんでした。</p>
+    <p class="mt-1 text-xs text-slate-500">キーワードを変えるか、分野フィルターを「すべて」に戻してお試しください。</p>
+    <button
+      id="empty-reset-btn"
+      type="button"
+      class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+    >
+      すべての用語を表示する
+    </button>
   </div>
 </BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('glossary-search') as HTMLInputElement | null;
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const cards = document.querySelectorAll<HTMLAnchorElement>('.glossary-card');
+  const visibleCountEl = document.getElementById('visible-count');
+  const resetBtn = document.getElementById('reset-filter-btn');
+  const emptyState = document.getElementById('empty-state');
+  const emptyResetBtn = document.getElementById('empty-reset-btn');
+
+  let activeCategory = 'all';
+  let searchQuery = '';
+
+  const ACTIVE_CLASSES = ['border-indigo-600', 'bg-indigo-600', 'font-bold', 'text-white'];
+  const INACTIVE_CLASSES = ['border-slate-200', 'bg-white', 'font-medium', 'text-slate-700', 'hover:border-slate-300', 'hover:bg-slate-50'];
+
+  function updateFilter() {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const cardCategory = card.dataset.category ?? '';
+      const cardSearchText = card.dataset.search ?? '';
+
+      const matchesCategory = activeCategory === 'all' || cardCategory === activeCategory;
+      const matchesQuery = normalizedQuery === '' || cardSearchText.includes(normalizedQuery);
+
+      if (matchesCategory && matchesQuery) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (visibleCountEl) {
+      visibleCountEl.textContent = String(visibleCount);
+    }
+
+    // 絞り込み中かどうかで「絞り込みを解除」リンクの表示を切り替え
+    const isFiltering = activeCategory !== 'all' || normalizedQuery !== '';
+    resetBtn?.classList.toggle('hidden', !isFiltering);
+
+    // 0件メッセージの切り替え
+    emptyState?.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  function setCategory(category: string) {
+    activeCategory = category;
+
+    filterButtons.forEach((btn) => {
+      const isSelected = btn.dataset.filterBtn === category;
+      btn.setAttribute('aria-pressed', String(isSelected));
+
+      if (isSelected) {
+        btn.classList.remove(...INACTIVE_CLASSES);
+        btn.classList.add(...ACTIVE_CLASSES);
+      } else {
+        btn.classList.remove(...ACTIVE_CLASSES);
+        btn.classList.add(...INACTIVE_CLASSES);
+      }
+    });
+
+    updateFilter();
+  }
+
+  function resetAll() {
+    searchQuery = '';
+    if (searchInput) searchInput.value = '';
+    setCategory('all');
+  }
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setCategory(btn.dataset.filterBtn ?? 'all');
+    });
+  });
+
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = (e.target as HTMLInputElement).value;
+    updateFilter();
+  });
+
+  resetBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
+</script>

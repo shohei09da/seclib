@@ -2,6 +2,7 @@
 // src/pages/exams/[category]/[slug].astro
 import { getCollection, getEntries, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { formatExamLabel, getExamSlug } from '../../../lib/constants';
 
 export async function getStaticPaths() {
   const examEntries = await getCollection('exams', ({ data }) => {
@@ -9,7 +10,10 @@ export async function getStaticPaths() {
   });
 
   return examEntries.map((entry) => ({
-    params: { category: entry.data.examType, slug: entry.id },
+    params: {
+      category: entry.data.examType,
+      slug: getExamSlug(entry.id),
+    },
     props: { entry },
   }));
 }
@@ -20,10 +24,19 @@ const glossaryItems = await getEntries(entry.data.relatedGlossary);
 ---
 
 <BaseLayout title={entry.data.title}>
+  <nav class="mb-4 text-xs text-slate-500">
+    <a href="/exams/" class="hover:text-indigo-700 hover:underline">IPA試験 過去問解説</a>
+    <span class="mx-1.5">/</span>
+    <a href={`/exams/${entry.data.examType}/`} class="uppercase hover:text-indigo-700 hover:underline">
+      {entry.data.examType}
+    </a>
+    <span class="mx-1.5">/</span>
+    <span class="text-slate-700">{formatExamLabel(entry.data)}</span>
+  </nav>
   <article class="rounded-lg border border-slate-200 bg-white p-6 shadow-xs md:p-8">
     <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
       <span class="rounded bg-indigo-50 px-2 py-1 font-bold uppercase text-indigo-700">
-        {entry.data.examType} / {entry.data.examYear}
+        {entry.data.examType} / {formatExamLabel(entry.data)}
       </span>
       {entry.data.themeTags.map((tag) => (
         <span class="rounded bg-slate-100 px-2 py-1 text-slate-600">#{tag}</span>

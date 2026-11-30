@@ -2,15 +2,16 @@
 // src/pages/exams/index.astro
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { EXAM_TYPES } from '../../lib/constants';
+import { EXAM_TYPES, formatExamLabel, getExamSlug } from '../../lib/constants';
 
 const entries = await getCollection('exams', ({ data }) => {
   return import.meta.env.DEV || !data.draft;
 });
 
-const sorted = entries.sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
-);
+// 公開日（publishedAt）の新しい順に最新5件を取得
+const latestEntries = [...entries]
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 5);
 
 const examOrder = ['sc', 'ap', 'fe'] as const;
 ---
@@ -19,50 +20,36 @@ const examOrder = ['sc', 'ap', 'fe'] as const;
   <div class="mb-6">
     <h1 class="text-2xl font-bold text-slate-900">IPA試験 過去問解説</h1>
     <p class="mt-1 text-sm text-slate-600">
-      情報処理安全確保支援士試験 (SC) の他、基本情報技術者試験 (FE) / 応用情報技術者試験 (AP) のセキュリティ分野を解説します。
+      問題文の読み解き方と、背景にあるセキュリティ技術の思考プロセスを試験区分ごとに解説しています。
     </p>
   </div>
 
-  <div class="space-y-8">
+  {/* 試験区分ごとの入り口カード */}
+  <section class="mb-10 grid gap-4 md:grid-cols-3">
     {examOrder.map((type) => {
-      const items = sorted.filter((item) => item.data.examType === type);
       const meta = EXAM_TYPES[type];
+      const count = entries.filter((item) => item.data.examType === type).length;
 
       return (
-        <section>
-          <div class="mb-3 flex items-center gap-2">
-            <span class="rounded bg-indigo-600 px-2 py-0.5 text-xs font-bold text-white">
-              {meta.short}
-            </span>
-            <h2 class="text-lg font-bold text-slate-900">{meta.label}</h2>
+        <a
+          href={`/exams/${type}/`}
+          class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50/30"
+        >
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="rounded bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                {meta.short}
+              </span>
+              <span class="text-xs text-slate-400">{count} 件</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900">{meta.label}</h2>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">{meta.description}</p>
           </div>
-
-          {items.length === 0 ? (
-            <p class="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">
-              解説記事を準備中です。
-            </p>
-          ) : (
-            <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
-              {items.map((item) => (
-                <li>
-                  <a
-                    href={`/exams/${item.data.examType}/${item.id}`}
-                    class="block p-4 transition hover:bg-slate-50"
-                  >
-                    <div class="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
-                      <span class="font-medium text-indigo-700">{item.data.examYear}</span>
-                      {item.data.themeTags.map((tag) => (
-                        <span class="rounded bg-slate-100 px-2 py-0.5 text-slate-600">#{tag}</span>
-                      ))}
-                    </div>
-                    <h3 class="font-bold text-slate-900">{item.data.title}</h3>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <div class="mt-4 text-xs font-semibold text-indigo-700">
+            解説一覧を見る &rarr;
+          </div>
+        </a>
       );
     })}
-  </div>
+  </section>
 </BaseLayout>
