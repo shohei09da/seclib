@@ -1,0 +1,32 @@
+---
+// src/pages/contact.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Googleフォームの埋め込み用URL（?embedded=true が付いたもの）に差し替える
+const GOOGLE_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfkplSlwCpS_ep_9cBey61tR8TuWLeM7UgxZyO2Bs4V1vm1MA/viewform?embedded=true';
+---
+
+<BaseLayout title="お問い合わせ">
+  <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+    <h1 class="mb-2 text-2xl font-bold text-slate-900">お問い合わせ</h1>
+    <p class="mb-6 text-sm text-slate-600">
+      記事内容の誤りのご指摘、運営者へのご相談、その他サイトに関するご連絡は以下のフォームよりお送りください。
+    </p>
+
+    <div class="overflow-hidden rounded-md border border-slate-100">
+      <iframe
+        src={GOOGLE_FORM_URL}
+        title="お問い合わせフォーム"
+        class="h-[900px] w-full border-0"
+        loading="lazy"
+      >
+        読み込んでいます…
+      </iframe>
+    </div>
+
+    <p class="mt-6 text-xs text-slate-500">
+      送信いただいた内容は、<a href="/disclaimer/" class="text-sky-700 underline hover:text-sky-900">免責事項・プライバシーポリシー</a>に基づき管理いたします。
+    </p>
+  </div>
+</BaseLayout>

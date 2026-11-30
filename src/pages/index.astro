@@ -2,55 +2,84 @@
 // src/pages/index.astro
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { TOPIC_TYPES } from '../lib/constants';
 
-const glossary = await getCollection('glossary');
-const exams = await getCollection('exams');
-const topics = await getCollection('topics');
+const isVisible = ({ data }: { data: { draft?: boolean } }) =>
+  import.meta.env.DEV || !data.draft;
+
+const topics = (await getCollection('topics', isVisible))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
 ---
 
-<BaseLayout title="セキュリティ知識体系ライブラリ">
-  <div class="space-y-8">
-    <section>
-      <h2 class="mb-3 text-lg font-bold text-slate-900">セキュリティ用語集</h2>
-      <ul class="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-        {glossary.map((item) => (
-          <li>
-            <a href={`/glossary/${item.id}`} class="font-medium text-sky-700 hover:underline">
-              {item.data.title}
-            </a>
-            <span class="ml-2 text-xs text-slate-500">- {item.data.summary}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+<BaseLayout title="ホーム">
+  {/* ヒーローセクション */}
+  <section class="mb-10 rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+    <p class="mb-2 text-xs font-bold tracking-wider text-sky-600 uppercase">
+      Security Library
+    </p>
+    <h1 class="mb-3 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+      情報処理安全確保支援士のセキュリティライブラリ
+    </h1>
+    <p class="max-w-2xl text-sm leading-relaxed text-slate-600">
+      セキュリティやネットワークの基礎知識、IPA試験の過去問解説、実務に役立つトピックスを発信します。
+    </p>
 
-    <section>
-      <h2 class="mb-3 text-lg font-bold text-slate-900">IPA試験 解説</h2>
-      <ul class="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-        {exams.map((item) => (
-          <li>
-            <a
-              href={`/exams/${item.data.examType}/${item.id}`}
-              class="font-medium text-sky-700 hover:underline"
-            >
-              [{item.data.examType.toUpperCase()}] {item.data.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div class="mt-6 grid gap-3 sm:grid-cols-3">
+      <a
+        href="/glossary/"
+        class="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-sky-300 hover:bg-sky-50/40"
+      >
+        <div class="text-sm font-bold text-slate-900">セキュリティ用語集 &rarr;</div>
+        <p class="mt-1 text-xs text-slate-600">セキュリティやネットワークの基礎知識</p>
+      </a>
+      <a
+        href="/exams/"
+        class="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/40"
+      >
+        <div class="text-sm font-bold text-slate-900">IPA試験 過去問解説 &rarr;</div>
+        <p class="mt-1 text-xs text-slate-600">SC試験の他、FE / AP のセキュリティ分野の解説</p>
+      </a>
+      <a
+        href="/topics/"
+        class="rounded-lg border border-slate-200 bg-slate-50 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+      >
+        <div class="text-sm font-bold text-slate-900">トピックス &rarr;</div>
+        <p class="mt-1 text-xs text-slate-600">インシデント分析や法制度、おすすめ書籍などの紹介</p>
+      </a>
+    </div>
+  </section>
 
-    <section>
-      <h2 class="mb-3 text-lg font-bold text-slate-900">トピックス・書籍紹介</h2>
-      <ul class="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
+  {/* 最新のトピックス */}
+  <section>
+    <div class="mb-3 flex items-baseline justify-between">
+      <h2 class="text-lg font-bold text-slate-900">最新のトピックス</h2>
+      <a href="/topics/" class="text-xs font-medium text-sky-700 hover:underline">
+        すべて見る &rarr;
+      </a>
+    </div>
+    {topics.length === 0 ? (
+      <p class="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">
+        トピックス記事を準備中です。
+      </p>
+    ) : (
+      <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
         {topics.map((item) => (
           <li>
-            <a href={`/topics/${item.id}`} class="font-medium text-sky-700 hover:underline">
-              [{item.data.topicType}] {item.data.title}
+            <a href={`/topics/${item.id}`} class="block p-4 transition hover:bg-slate-50">
+              <div class="mb-1 flex items-center gap-2 text-xs">
+                <span class="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                  {TOPIC_TYPES[item.data.topicType] ?? item.data.topicType}
+                </span>
+                <time class="text-slate-400">
+                  {item.data.publishedAt.toISOString().slice(0, 10)}
+                </time>
+              </div>
+              <h3 class="font-bold text-slate-900">{item.data.title}</h3>
             </a>
           </li>
         ))}
       </ul>
-    </section>
-  </div>
+    )}
+  </section>
 </BaseLayout>

@@ -11,7 +11,7 @@ export const GLOSSARY_CATEGORIES: Record<string, string> = {
 export const EXAM_TYPES: Record<string, { short: string; label: string }> = {
   fe: { short: 'FE', label: '基本情報技術者試験' },
   ap: { short: 'AP', label: '応用情報技術者試験' },
-  sc: { short: 'SC', label: '情報処理安全確保支援士' },
+  sc: { short: 'SC', label: '情報処理安全確保支援士試験' },
 };
 
 export const TOPIC_TYPES: Record<string, string> = {

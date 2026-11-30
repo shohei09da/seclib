@@ -1,0 +1,164 @@
+---
+// src/pages/about.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="サイト概要">
+  <div class="space-y-8">
+    {/* サイトの目的とコンテンツ案内 */}
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+      <h1 class="mb-6 text-2xl font-bold text-slate-900">サイト概要</h1>
+
+      <h2 class="mb-3 text-lg font-bold text-slate-900">このサイトの目的</h2>
+      <div class="space-y-3 text-sm leading-relaxed text-slate-600">
+        <p>
+          <strong>seclib.net</strong> は、情報処理安全確保支援士（SC）を目指す学習者や、日々の業務でセキュリティに向き合うエンジニアに向けて、セキュリティやネットワークの知識を体系的にまとめています。
+        </p>
+        <p>
+          資格試験の過去問で登場した用語をそのまま用語集で確認でき、逆に用語から実際の試験問題やインシデント事例を逆引きできる構成にすることで、試験の勉強だけでなく、実務における知識の整理にも役立つようにしています。
+        </p>
+      </div>
+
+      {/* 各コンテンツの案内 */}
+      <div class="mt-6 border-t border-slate-100 pt-5">
+        <h2 class="mb-3 text-lg font-bold text-slate-900">収録コンテンツ</h2>
+        <dl class="space-y-3 text-sm">
+          <div class="rounded-lg border-l-4 border-sky-500 bg-slate-50/80 px-4 py-3">
+            <dt class="font-bold text-slate-900">
+              <a href="/glossary/" class="hover:text-sky-700 hover:underline">
+                セキュリティ用語集
+              </a>
+            </dt>
+            <dd class="mt-1 text-xs leading-relaxed text-slate-600">
+              暗号技術、認証・認可、ネットワーク構成、攻撃手法と防御策などの基礎知識を分野別に整理しています。シーケンス図や構成図を交え、関連する試験問題やトピックスも逆引きできます。
+            </dd>
+          </div>
+
+          <div class="rounded-lg border-l-4 border-indigo-500 bg-slate-50/80 px-4 py-3">
+            <dt class="font-bold text-slate-900">
+              <a href="/exams/" class="hover:text-indigo-700 hover:underline">
+                IPA試験 過去問解説
+              </a>
+            </dt>
+            <dd class="mt-1 text-xs leading-relaxed text-slate-600">
+              情報処理安全確保支援士（SC）を中心に、応用情報技術者（AP）・基本情報技術者（FE）のセキュリティ分野を解説しています。単なる正誤ではなく、問題文の読み解き方や背景技術の理解を重視しています。
+            </dd>
+          </div>
+
+          <div class="rounded-lg border-l-4 border-emerald-500 bg-slate-50/80 px-4 py-3">
+            <dt class="font-bold text-slate-900">
+              <a href="/topics/" class="hover:text-emerald-700 hover:underline">
+                トピックス
+              </a>
+            </dt>
+            <dd class="mt-1 text-xs leading-relaxed text-slate-600">
+              実際のサイバーインシデントの構造分析、法制度・ガイドラインの動向、セキュリティ製品の仕組み、学習や実務に役立つおすすめ書籍などを取り上げています。
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    {/* 運営者プロフィール */}
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+      <h2 class="mb-4 text-lg font-bold text-slate-900">運営者プロフィール</h2>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <img
+          src="/images/avatar.jpg"
+          alt="Shohei Okuda"
+          class="h-14 w-14 shrink-0 rounded-full border border-slate-200 object-cover"
+        />
+
+        <div class="min-w-0 flex-1 space-y-2.5">
+          <div>
+            <div class="text-base font-bold text-slate-900">Shohei Okuda</div>
+            <p class="text-xs text-slate-500">情報処理安全確保支援士（第031631号）</p>
+          </div>
+
+          <p class="text-sm leading-relaxed text-slate-600">
+            文系大学出身、介護士として社会人キャリアをスタートし、同じ会社で情報システム部門に異動して社内SEを経験。
+          </p>
+          <p class="text-sm leading-relaxed text-slate-600">
+            それからIT企業へ転職し、現在はインフラエンジニアと一貫性のない人生を歩んでいます。
+          </p>
+          <p class="text-sm leading-relaxed text-slate-600">
+            2025年に情報処理安全確保支援士試験に合格し、同年に登録セキスペとなりました。
+          </p>
+
+          {/* 保有資格・タグ */}
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+              情報処理安全確保支援士（SC）
+            </span>
+            <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+              応用情報技術者（AP）
+            </span>
+            <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+              基本情報技術者（FE）
+            </span>
+          </div>
+
+          {/* 外部リンク */}
+          <div class="flex flex-wrap gap-4 pt-1 text-xs font-medium">
+            <a
+              href="https://x.com/shohei09da"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sky-700 hover:underline"
+            >
+              X &rarr;
+            </a>
+            <a
+              href="https://github.com/shohei09da"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sky-700 hover:underline"
+            >
+              GitHub &rarr;
+            </a>
+            <a href="/contact/" class="text-sky-700 hover:underline">
+              お問い合わせ &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* サイト基本情報・運営方針 */}
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+      <div class="prose prose-slate max-w-none">
+        <h2>サイト基本情報</h2>
+        <div class="not-prose my-4 overflow-hidden rounded-lg border border-slate-200">
+          <table class="w-full border-collapse text-left text-sm">
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <th class="w-1/3 bg-slate-50 px-4 py-3 font-semibold text-slate-700">サイト名</th>
+                <td class="px-4 py-3 text-slate-800">seclib.net（セキュリティ・ライブラリ）</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 px-4 py-3 font-semibold text-slate-700">URL</th>
+                <td class="px-4 py-3 text-slate-800">https://seclib.net/</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 px-4 py-3 font-semibold text-slate-700">運営者</th>
+                <td class="px-4 py-3 text-slate-800">Shohei Okuda</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 px-4 py-3 font-semibold text-slate-700">開設</th>
+                <td class="px-4 py-3 text-slate-800">2026年</td>
+              </tr>
+              <tr>
+                <th class="bg-slate-50 px-4 py-3 font-semibold text-slate-700">お問い合わせ</th>
+                <td class="px-4 py-3 text-slate-800">
+                  <a href="/contact/" class="text-sky-700 underline hover:text-sky-900">
+                    お問い合わせフォーム
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
