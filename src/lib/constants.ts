@@ -79,8 +79,3 @@ export function compareExams(a: { data: ExamSortData }, b: { data: ExamSortData 
   }
   return a.data.questionNumber - b.data.questionNumber;
 }
-
-/** entry.id（例: "sc/2025-autumn-pm-q1-oauth"）から先頭の区分フォルダ名を除いたスラッグを返す */
-export function getExamSlug(id: string): string {
-  return id.replace(/^(sc|ap|fe)\//, '');
-}

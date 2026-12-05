@@ -1,0 +1,73 @@
+---
+// src/pages/exams/[slug].astro
+import { getCollection, getEntries, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EXAM_TYPES, formatExamLabel } from '../../lib/constants';
+
+export async function getStaticPaths() {
+  const examEntries = await getCollection('exams', ({ data }) => {
+    return import.meta.env.DEV || !data.draft;
+  });
+
+  return examEntries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const examMeta = EXAM_TYPES[entry.data.examType];
+const examLabel = formatExamLabel(entry.data);
+
+const relatedTerms =
+  entry.data.relatedGlossary.length > 0
+    ? await getEntries(entry.data.relatedGlossary)
+    : [];
+---
+
+<BaseLayout title={`${entry.data.title} | IPA試験 過去問解説`}>
+  {/* パンくずナビ */}
+  <nav class="mb-4 text-xs text-slate-500">
+    <a href="/exams/" class="hover:text-indigo-700 hover:underline">IPA試験 過去問解説</a>
+    <span class="mx-1.5">/</span>
+    <span class="font-medium text-slate-700">{examMeta.short} {examLabel}</span>
+  </nav>
+
+  <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+    <header class="mb-6 border-b border-slate-100 pb-5">
+      <div class="mb-2.5 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded bg-indigo-600 px-2.5 py-0.5 font-bold text-white">
+          {examMeta.short}
+        </span>
+        <span class="font-bold text-indigo-700">{examLabel}</span>
+        {entry.data.themeTags.map((tag) => (
+          <span class="rounded bg-slate-100 px-2 py-0.5 text-slate-600">#{tag}</span>
+        ))}
+      </div>
+      <h1 class="text-2xl font-bold leading-snug text-slate-900">{entry.data.title}</h1>
+    </header>
+
+    <div class="prose prose-slate max-w-none">
+      <Content />
+    </div>
+
+    {/* 関連用語リンク */}
+    {relatedTerms.length > 0 && (
+      <section class="mt-10 border-t border-slate-100 pt-6">
+        <h2 class="mb-3 text-sm font-bold text-slate-900">関連するセキュリティ用語</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {relatedTerms.map((term) => (
+            <a
+              href={`/glossary/${term.id}`}
+              class="rounded-lg border border-slate-200 p-3.5 transition hover:border-indigo-300 hover:bg-indigo-50/30"
+            >
+              <div class="text-sm font-bold text-slate-900">{term.data.title}</div>
+              <p class="mt-1 line-clamp-2 text-xs text-slate-600">{term.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
