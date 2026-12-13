@@ -27,3 +27,15 @@
   border-radius: 0.25rem;
   font-weight: 500;
 }
+
+/* prose 内の引用（blockquote）を日本語ドキュメント向けに調整 */
+.prose blockquote {
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* 前後に自動挿入される引用符（“ ”）を削除 */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
+}
