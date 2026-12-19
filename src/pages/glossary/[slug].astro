@@ -56,7 +56,7 @@ const relatedTopics = await getCollection('topics', ({ data }) =>
             {relatedExams.map((exam) => (
               <li>
                 <a
-                  href={`/exams/${exam.data.examType}/${exam.id}`}
+                  href={`/exams/${exam.id}`}
                   class="text-sky-700 underline hover:text-sky-900"
                 >
                   [{exam.data.examType.toUpperCase()}] {exam.data.title}

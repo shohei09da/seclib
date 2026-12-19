@@ -6,7 +6,7 @@ season: "autumn"
 session: "pm"
 questionNumber: 1
 themeTags: ["VPN", "VDI"]
-relatedGlossary: []
+relatedGlossary: ["vpn"]
 draft: false
 ---
 import Callout from '../../components/Callout.astro';
@@ -28,7 +28,7 @@ VPNやVDIの詳細なプロトコル知識はなくても、**ファイアウォ
 
 ### 導入前の構成とセキュリティ要件
 
-![テレワーク導入前のA社ネットワーク構成図](/images/exams/fe-2019-autumn-pm-q1/01.drawio.svg)
+![テレワーク導入前のA社ネットワーク構成図](/images/fe-2019-autumn-pm-q1-01.drawio.svg)
 
 * 開発部の従業員は**開発PC**（事務＋開発業務）、開発部以外の従業員は**事務PC**（事務業務のみ）を使用する。
 * 事務室には事務PCのみ、開発室には開発PCのみを設置。開発室には開発部の従業員だけが入退室できる。
@@ -38,7 +38,7 @@ VPNやVDIの詳細なプロトコル知識はなくても、**ファイアウォ
 
 ### テレワーク導入後の仕組み
 
-![テレワーク導入後のA社ネットワーク構成図](/images/exams/fe-2019-autumn-pm-q1/02.drawio.svg)
+![テレワーク導入後のA社ネットワーク構成図](/images/fe-2019-autumn-pm-q1-02.drawio.svg)
 
 * 従業員にはデータを保存できない **シンクライアント端末** を支給し、インターネットから **VPN** で社内ネットワークへ接続する。
 * 接続後は、画面データおよびキーボード・マウスの操作データのみを送受信する画面転送型の**VDI** を利用する。実処理は社内の仮想マシン（VM）上で行われるため、端末側に業務データが残らず情報漏えいリスクを抑えられる。
